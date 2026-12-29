@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Informasi Perpindahan Murid | SMKN 15 Jakarta</title>
+  <style>
+    :root {
+      --bg: #050E22;
+      --navy: #0B1F44;
+      --royal: #1445A3;
+      --cyan: #38BDF8;
+      --gold: #F5B014;
+      --gold-2: #FDE047;
+      --panel: rgba(12, 28, 61, 0.86);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #F8FAFC;
+      --muted: #CBD5E1;
+      --ok: #34D399;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Latar Motion Grafis Grid & Orb */
+    .motion-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(20, 69, 163, 0.42), transparent 44%),
+        radial-gradient(circle at 86% 22%, rgba(245, 176, 20, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.12), transparent 48%),
+        var(--bg);
+    }
+    .motion-grid {
+      position: absolute;
+      inset: -40px;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 46px 46px;
+      animation: gridDrift 18s linear infinite;
+    }
+    @keyframes gridDrift {
+      from { transform: translate(0, 0); }
+      to { transform: translate(46px, 46px); }
+    }
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(48px);
+      opacity: 0.45;
+      animation: orbFloat 9s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 260px; height: 260px; left: -60px; top: 14%; background: rgba(20, 69, 163, 0.55); }
+    .orb-2 { width: 220px; height: 220px; right: -50px; top: 38%; background: rgba(245, 176, 20, 0.28); animation-delay: -3s; }
+    .orb-3 { width: 240px; height: 240px; left: 30%; bottom: -80px; background: rgba(56, 189, 248, 0.22); animation-delay: -5s; }
+    @keyframes orbFloat {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-28px) scale(1.08); }
+    }
+
+    /* Intro Otomatis: BOOM + 15 + Karakter + VO */
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(5, 14, 34, 0.96);
+      overflow: hidden;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    .intro.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .intro.shake { animation: boomShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    @keyframes boomShake {
+      0%, 100% { transform: translate(0, 0); }
+      18% { transform: translate(-12px, 7px); }
+      36% { transform: translate(12px, -7px); }
+      54% { transform: translate(-8px, -5px); }
+      72% { transform: translate(7px, 5px); }
+    }
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.42), transparent 65%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .flash-overlay.go { animation: flashBoom 0.65s ease-out; }
+    @keyframes flashBoom {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    .intro-stage {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 620px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+    .badge-15-wrap {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      display: grid;
+      place-items: center;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 3px solid var(--gold);
+      opacity: 0;
+    }
+    .ring.cyan { border-color: var(--cyan); }
+    .ring.go { animation: shockwave 1s ease-out forwards; }
+    @keyframes shockwave {
+      0% { transform: scale(0.8); opacity: 0.95; border-width: 7px; }
+      100% { transform: scale(3.2); opacity: 0; border-width: 1px; }
+    }
+    .badge-15 {
+      position: relative;
+      z-index: 2;
+      width: 126px;
+      height: 126px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, var(--gold-2), var(--gold) 65%, #B45309 100%);
+      color: var(--bg);
+      font-size: 62px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 65px rgba(245, 176, 20, 0.72);
+      transform: scale(0.2);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1), opacity 0.25s ease;
+    }
+    .badge-15.pop { transform: scale(1.06); opacity: 1; }
+
+    .intro-char {
+      width: 112px;
+      height: 112px;
+      animation: charBob 2.2s ease-in-out infinite;
+    }
+    @keyframes charBob {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-9px) rotate(1.5deg); }
+    }
+    .char-arm { transform-origin: 76px 66px; animation: waveArm 1.4s ease-in-out infinite; }
+    @keyframes waveArm {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-22deg); }
+    }
+    .char-mouth { transform-origin: 58px 43px; animation: talkMouth 0.32s ease-in-out infinite alternate; }
+    .char-mouth.paused { animation: none; }
+    @keyframes talkMouth {
+      from { transform: scaleY(0.55); }
+      to { transform: scaleY(1.45); }
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: clamp(20px, 5vw, 34px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+    .intro-vo {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(20, 69, 163, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--gold-2);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .intro-bar {
+      width: min(100%, 340px);
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .intro-bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      transition: width 0.25s linear;
+    }
+    .intro-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+    /* Konten Utama */
+    .app { position: relative; z-index: 2; min-height: 100dvh; }
+    .wrap { width: min(100%, 1140px); margin: 0 auto; padding-inline: clamp(14px, 4vw, 24px); }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 14, 34, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; }
+    .brand-15 {
+      width: 38px; height: 38px; border-radius: 999px;
+      background: var(--gold); color: var(--bg); font-weight: 900;
+      display: grid; place-items: center;
+      animation: pulseBadge 2.8s ease-in-out infinite;
+    }
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 176, 20, 0.45); }
+      50% { box-shadow: 0 0 0 9px rgba(245, 176, 20, 0); }
+    }
+    .nav-links { display: none; gap: 18px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: var(--gold); }
+    @media (min-width: 920px) { .nav-links { display: flex; } }
+
+    .btn {
+      appearance: none; border: 0; border-radius: 12px; min-height: 44px;
+      padding: 10px 18px; font-size: 14px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold { background: var(--gold); color: var(--bg); box-shadow: 0 10px 26px rgba(245, 176, 20, 0.3); }
+    .btn-gold:hover { background: var(--gold-2); }
+    .btn-ghost { background: rgba(12, 28, 61, 0.85); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { min-height: 38px; padding: 7px 13px; font-size: 12px; }
+
+    /* Presenter Karakter Interaktif */
+    .presenter {
+      margin-top: 22px;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1fr;
+      align-items: center;
+      padding: clamp(16px, 3vw, 24px);
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(20, 69, 163, 0.42), rgba(11, 31, 68, 0.92));
+      border: 1px solid rgba(245, 176, 20, 0.38);
+    }
+    @media (min-width: 780px) { .presenter { grid-template-columns: 148px 1fr auto; } }
+    .presenter-avatar {
+      width: 132px; height: 132px; margin: 0 auto;
+      border-radius: 24px; background: rgba(5, 14, 34, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid; place-items: center;
+      animation: charBob 2.6s ease-in-out infinite;
+    }
+    .presenter-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .eq { display: inline-flex; gap: 2px; height: 12px; align-items: flex-end; }
+    .eq i { display: block; width: 3px; height: 100%; background: var(--gold); border-radius: 2px; animation: eqBounce 0.55s ease-in-out infinite alternate; }
+    .eq i:nth-child(2) { animation-delay: 0.15s; }
+    .eq i:nth-child(3) { animation-delay: 0.3s; }
+    .eq.off i { animation: none; height: 3px; }
+    @keyframes eqBounce { from { height: 3px; } to { height: 12px; } }
+    .presenter-text { margin: 6px 0 10px; font-size: clamp(15px, 2.2vw, 19px); font-weight: 700; color: #fff; line-height: 1.5; }
+    .scene-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+    .scene-dot {
+      border: 1px solid var(--border); background: rgba(5, 14, 34, 0.65); color: var(--muted);
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .scene-dot.active { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+
+    .hero { padding: clamp(28px, 6vw, 56px) 0 18px; text-align: center; }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(245, 176, 20, 0.14); border: 1px solid rgba(245, 176, 20, 0.45);
+      color: var(--gold-2); font-size: 12px; font-weight: 700;
+    }
+    h1 { margin: 14px auto 10px; max-width: 840px; font-size: clamp(26px, 5.6vw, 52px); line-height: 1.12; font-weight: 900; }
+    h1 span { color: var(--gold); }
+    .hero-p { margin: 0 auto 20px; max-width: 690px; color: var(--muted); font-size: clamp(14px, 2vw, 17px); line-height: 1.6; }
+
+    .grid-3 { display: grid; gap: 14px; grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: clamp(16px, 3vw, 24px); backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(245, 176, 20, 0.48); }
+    .card.spotlight { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245, 176, 20, 0.45), 0 18px 40px rgba(245, 176, 20, 0.18); }
+
+    .reveal { opacity: 0; transform: translateY(24px) scale(0.985); transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .reveal.in { opacity: 1; transform: translateY(0) scale(1); }
+
+    .icon-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: rgba(20, 69, 163, 0.55); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--gold); display: grid; place-items: center; margin-bottom: 10px;
+      animation: iconFloat 3.2s ease-in-out infinite;
+    }
+    @keyframes iconFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; font-weight: 700; }
+    .kpi-val { font-size: clamp(18px, 3vw, 24px); font-weight: 800; color: #fff; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-val.gold { color: var(--gold); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .sec { padding: clamp(28px, 5vw, 54px) 0; }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .sec-kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); }
+    .sec-title { margin: 4px 0 0; font-size: clamp(20px, 4vw, 30px); font-weight: 800; }
+
+    .seg { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); }
+    .seg button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .seg button.active { background: var(--gold); color: var(--bg); }
+
+    .table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--border); background: var(--panel); }
+    table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 13px 16px; text-align: left; }
+    thead th { background: var(--navy); font-size: 12px; text-transform: uppercase; color: var(--muted); }
+    tbody tr { border-top: 1px solid rgba(148, 163, 184, 0.14); }
+    tfoot td { background: rgba(20, 69, 163, 0.25); font-weight: 800; border-top: 1px solid var(--border); }
+    .num { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-ok { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
+    .badge-off { background: rgba(100, 116, 139, 0.22); color: #94A3B8; }
+
+    .req-layout { display: grid; gap: 16px; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .req-layout { grid-template-columns: 2fr 1fr; } }
+    .bar-bg { height: 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); overflow: hidden; margin: 10px 0 16px; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--ok)); transition: width 0.3s ease; }
+    .check-list { display: grid; gap: 9px; }
+    .check-item {
+      display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+      border-radius: 13px; border: 1px solid var(--border); background: rgba(5, 14, 34, 0.6); cursor: pointer;
+    }
+    .check-item.done { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.1); }
+    .check-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--gold); flex-shrink: 0; }
+    .check-item.done span { text-decoration: line-through; color: #94A3B8; }
+
+    .sched-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 720px) { .sched-grid { grid-template-columns: repeat(2, 1fr); } }
+    .sched-item { display: flex; gap: 12px; align-items: flex-start; }
+    .sched-num {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(20, 69, 163, 0.65); color: var(--gold); font-weight: 800; display: grid; place-items: center;
+    }
+
+    .steps-tabs { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); margin-bottom: 14px; }
+    @media (min-width: 860px) { .steps-tabs { grid-template-columns: repeat(4, 1fr); } }
+    .step-tab {
+      text-align: left; border: 1px solid var(--border); background: var(--panel);
+      color: var(--text); border-radius: 14px; padding: 12px 14px; cursor: pointer;
+    }
+    .step-tab.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 800; }
+    .step-tab small { display: block; font-size: 10px; text-transform: uppercase; opacity: 0.78; }
+
+    .cta-box {
+      padding: clamp(26px, 5vw, 44px);
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(20, 69, 163, 0.58), rgba(11, 31, 68, 0.95));
+      border: 1px solid rgba(245, 176, 20, 0.55);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .cta-box h2 { margin: 8px 0 10px; font-size: clamp(22px, 4.2vw, 36px); font-weight: 900; color: #fff; }
+    .cta-box p { margin: 0 auto 22px; max-width: 650px; color: var(--muted); line-height: 1.65; }
+    .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    footer {
+      margin-top: 34px; border-top: 1px solid var(--border);
+      background: rgba(11, 31, 68, 0.78); padding: 30px 0;
+    }
+    .foot-grid { display: grid; gap: 20px; grid-template-columns: 1fr; }
+    @media (min-width: 768px) { .foot-grid { grid-template-columns: repeat(3, 1fr); } }
+    footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="motion-bg" aria-hidden="true">
+    <div class="motion-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Pembuka Otomatis: BOOM + 15 + Karakter + VO -->
+  <div id="intro" class="intro" role="dialog" aria-modal="true" aria-label="Informasi Perpindahan Murid">
+    <div id="flash" class="flash-overlay"></div>
+    <div class="intro-stage">
+      <div class="badge-15-wrap">
+        <div id="ringA" class="ring"></div>
+        <div id="ringB" class="ring cyan"></div>
+        <div id="badge15" class="badge-15">15</div>
+      </div>
+
+      <!-- Karakter SVG Bergerak -->
+      <svg class="intro-char" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="40" r="21" fill="#FDE68A" stroke="#0F172A" stroke-width="3"/>
+        <path d="M39 36 Q60 15 81 36 Z" fill="#F5B014" stroke="#0F172A" stroke-width="3"/>
+        <circle cx="52" cy="39" r="3" fill="#0F172A"/>
+        <circle cx="67" cy="39" r="3" fill="#0F172A"/>
+        <ellipse class="char-mouth" cx="59" cy="49" rx="6" ry="3.5" fill="#B91C1C"/>
+        <path d="M35 106 Q38 66 60 66 Q82 66 85 106 Z" fill="#1445A3" stroke="#0F172A" stroke-width="3"/>
+        <path class="char-arm" d="M76 72 Q103 55 108 38" fill="none" stroke="#FDE68A" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+
+      <h2 class="intro-title">INFORMASI PERPINDAHAN MURID</h2>
+      <div id="introVoText" class="intro-vo">VO: "Informasi Perpindahan Murid" — BOOM!</div>
+      <div class="intro-bar"><i id="introBar"></i></div>
+      <div class="intro-btns">
+        <button id="replayIntroBtn" type="button" class="btn btn-gold btn-sm">Putar Ulang BOOM &amp; VO</button>
+        <button id="skipIntroBtn" type="button" class="btn btn-ghost btn-sm">Masuk &amp; Narasi Otomatis</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header>
+      <div class="wrap nav">
+        <a href="#top" class="brand">
+          <span class="brand-15">15</span>
+          <span style="font-size:14px;">SMKN 15 JAKARTA</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#kuota">Daya Tampung</a>
+          <a href="#syarat">Persyaratan</a>
+          <a href="#jadwal">Jadwal</a>
+          <a href="#tahapan">Tahapan</a>
+          <a href="#cta-akhir">CTA</a>
+        </nav>
+        <div style="display:flex;gap:6px;">
+          <button id="autoTourBtn" type="button" class="btn btn-ghost btn-sm">Auto Narasi: ON</button>
+          <button id="soundToggleBtn" type="button" class="btn btn-gold btn-sm">SFX &amp; VO: ON</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="wrap">
+      <!-- Karakter Narator Interaktif Otomatis -->
+      <section class="presenter reveal" aria-label="Narator Interaktif">
+        <div class="presenter-avatar">
+          <svg width="106" height="106" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="40" r="21" fill="#FDE68A" stroke="#0F172A" stroke-width="3"/>
+            <path d="M39 36 Q60 15 81 36 Z" fill="#F5B014" stroke="#0F172A" stroke-width="3"/>
+            <circle cx="52" cy="39" r="3" fill="#0F172A"/>
+            <circle cx="67" cy="39" r="3" fill="#0F172A"/>
+            <ellipse id="avatarMouth" class="char-mouth paused" cx="59" cy="49" rx="6" ry="3.5" fill="#B91C1C"/>
+            <path d="M35 106 Q38 66 60 66 Q82 66 85 106 Z" fill="#1445A3" stroke="#0F172A" stroke-width="3"/>
+            <path class="char-arm" d="M76 72 Q103 55 108 38" fill="none" stroke="#FDE68A" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="presenter-tag">
+            <span>Narator Otomatis SMKN 15</span>
+            <span id="eq" class="eq off"><i></i><i></i><i></i></span>
+          </div>
+          <p id="narrationText" class="presenter-text">Menyiapkan penjelasan perpindahan murid semester genap...</p>
+          <div id="sceneDots" class="scene-dots"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="nextSceneBtn" type="button" class="btn btn-gold btn-sm">Lanjut Bagian</button>
+          <button id="repeatSceneBtn" type="button" class="btn btn-ghost btn-sm">Ulang VO</button>
+        </div>
+      </section>
+
+      <section class="hero">
+        <div class="pill">SE Dinas Pendidikan DKI Jakarta No. 172/SE/2026</div>
+        <h1>Perpindahan Murid <span>Semester Genap</span> 2026/2027</h1>
+        <p class="hero-p">
+          Halaman interaktif dengan narasi otomatis, karakter bergerak, transisi mulus, serta kelengkapan resmi mutasi murid SMKN 15 Jakarta.
+        </p>
+        <div class="grid-3">
+          <div class="card reveal">
+            <div class="icon-badge">15</div>
+            <div class="kpi-label">Total Daya Tampung</div>
+            <div class="kpi-val gold">5 Kursi (Kelas X)</div>
+            <div class="kpi-sub">Kelas XI kosong di semua jurusan</div>
+          </div>
+          <div class="card reveal">
+            <div class="icon-badge">📅</div>
+            <div class="kpi-label">Pendaftaran &amp; Verifikasi</div>
+            <div class="kpi-val">7, 8, &amp; 11 Jan 2027</div>
+            <div class="kpi-sub">Pukul 08.00 – 15.00 WIB</div>
+          </div>
+          <div class="card reveal">
+            <div class="icon-badge">⏱</div>
+            <div class="kpi-label">Hitung Mundur</div>
+            <div id="countdown" class="kpi-val">-- Hari : -- Jam : -- Menit</div>
+            <div class="kpi-sub">Pelayanan Senin–Jumat, 07.00–15.00 WIB</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="kuota" class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Kuota Formasi</div>
+            <h2 class="sec-title">Daya Tampung Perpindahan Murid</h2>
+          </div>
+          <div class="seg">
+            <button type="button" data-filter="all" class="active">Semua Jurusan</button>
+            <button type="button" data-filter="avail">Ada Kuota</button>
+          </div>
+        </div>
+        <div id="quotaCard" class="table-wrap card reveal" style="padding:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Jurusan / Kompetensi Keahlian</th>
+                <th class="num">Kelas X</th>
+                <th class="num">Kelas XI</th>
+                <th class="num">Status</th>
+              </tr>
+            </thead>
+            <tbody id="quotaBody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Jumlah Total</td>
+                <td class="num" style="color:var(--gold);">5</td>
+                <td class="num">0</td>
+                <td class="num"><span class="badge badge-ok">Tersedia</span></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section id="syarat" class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Kelengkapan Berkas</div>
+            <h2 class="sec-title">Persyaratan Umum &amp; Khusus</h2>
+          </div>
+        </div>
+        <div class="req-layout">
+          <div id="reqCard" class="card reveal">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>A. Persyaratan Umum</strong>
+              <span id="progText" style="color:var(--gold);font-weight:800;">0 / 10 Siap</span>
+            </div>
+            <div class="bar-bg"><div id="progBar" class="bar-fill"></div></div>
+            <div id="checkList" class="check-list"></div>
+          </div>
+          <div style="display:grid;gap:14px;align-content:start;">
+            <div class="card reveal">
+              <div class="icon-badge">★</div>
+              <strong>B. Persyaratan Khusus</strong>
+              <p class="kpi-sub" style="margin-top:8px;line-height:1.6;">Memenuhi persyaratan <em>passing grade</em> yang ditetapkan sekolah.</p>
+            </div>
+            <button id="resetChecksBtn" type="button" class="btn btn-ghost">Reset Centang Berkas</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="jadwal" class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Linimasa Resmi</div>
+            <h2 class="sec-title">Jadwal Perpindahan Murid</h2>
+          </div>
+        </div>
+        <div id="schedGrid" class="sched-grid"></div>
+      </section>
+
+      <section id="tahapan" class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Alur Pelaksanaan</div>
+            <h2 class="sec-title">Tahapan Proses Perpindahan Murid</h2>
+          </div>
+        </div>
+        <div id="stepTabs" class="steps-tabs"></div>
+        <div id="stepCard" class="card reveal" style="border-left:4px solid var(--gold);"></div>
+      </section>
+
+      <!-- Penutup CTA -->
+      <section id="cta-akhir" class="sec">
+        <div id="ctaCard" class="cta-box reveal">
+          <div class="pill">Langkah Terakhir (CTA)</div>
+          <h2>Siap Ajukan Perpindahan? Lengkapi Berkas &amp; Datang ke Sekolah</h2>
+          <p>
+            Pendaftaran dan verifikasi berlangsung <strong>7, 8, &amp; 11 Januari 2027 (08.00–15.00 WIB)</strong> di SMKN 15 Jakarta. Pastikan 10 berkas persyaratan umum telah terverifikasi.
+          </p>
+          <div class="cta-actions">
+            <a href="#syarat" class="btn btn-gold">Cek Checklist 10 Berkas</a>
+            <a href="tel:0217243559" class="btn btn-ghost">Telepon 021-7243559</a>
+            <a href="mailto:smkn15jkt@gmail.com?subject=Pendaftaran%20Mutasi%20SMKN%2015%20Jakarta" class="btn btn-ghost">Email Resmi Sekolah</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot-grid">
+        <div>
+          <strong style="color:#fff;">SMKN 15 Jakarta</strong>
+          <p class="kpi-sub" style="margin-top:8px;line-height:1.6;">Jl. Mataram I, Kel. Selong, Kec. Kebayoran Baru, Jakarta Selatan 12110.</p>
+        </div>
+        <div>
+          <strong style="color:#fff;">Waktu Pelayanan</strong>
+          <p class="kpi-sub" style="margin-top:8px;line-height:1.6;">Senin–Jumat: 07.00–15.00 WIB (Istirahat 12.00–13.00 WIB).</p>
+        </div>
+        <div>
+          <strong style="color:#fff;">Kontak Resmi</strong>
+          <p class="kpi-sub" style="margin-top:8px;line-height:1.6;">
+            Telp/Fax: <a href="tel:0217243559">021-7243559</a><br>
+            Posel: <a href="mailto:smkn15jkt@gmail.com">smkn15jkt@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+      const QUOTA = [
+        { no: 1, name: 'Rekayasa Perangkat Lunak', x: 1, xi: 0 },
+        { no: 2, name: 'Manajemen Perkantoran', x: 2, xi: 0 },
+        { no: 3, name: 'Akuntansi', x: 0, xi: 0 },
+        { no: 4, name: 'Bisnis Retail', x: 2, xi: 0 }
+      ];
+      const REQS = [
+        'Surat permohonan orang tua/wali bermaterai Rp. 10.000 ke sekolah yang dituju.',
+        'Surat keterangan pindah dari sekolah asal diketahui Dinas / Sudin Pendidikan.',
+        'Fotokopi Rapor yang telah dilegalisir Kepala Sekolah & menunjukkan aslinya.',
+        'Fotokopi Ijazah SMP/MTs/Paket B yang dilegalisir Kepala Sekolah & menunjukkan aslinya.',
+        'Fotokopi Daftar 8355 / Form 3A yang dilegalisir.',
+        'Fotokopi Sertifikat Akreditasi Sekolah.',
+        'Fotokopi surat izin operasional / penyelenggara sekolah (swasta/PKBM).',
+        'Surat Keterangan tidak sedang menjalani sanksi pelanggaran tata tertib sekolah.',
+        'Fotokopi Kartu Keluarga dan Akta Kelahiran.',
+        'Surat Keterangan / Validasi NISN dari Dinas / Sudin Pendidikan.'
+      ];
+      const SCHED = [
+        ['1', 'Pengumuman Daya Tampung di Sekolah', '4 dan 6 Januari 2027'],
+        ['2', 'Pendaftaran dan Verifikasi', '7, 8, & 11 Januari 2027 (08.00 - 15.00 WIB)'],
+        ['3', 'Pengarahan kepada Calon Murid', '12 Januari 2027 (09.00 WIB)'],
+        ['4', 'Seleksi', '13 Januari 2027 (09.00 - 11.00 WIB)'],
+        ['5', 'Pengumuman Hasil Seleksi', '14 Januari 2027 (10.00 WIB)'],
+        ['6', 'Daftar Ulang / Lapor Diri', '15 dan 18 Januari 2027 (08.00 - 15.00 WIB)'],
+        ['7', 'Perpanjangan (bila masih ada formasi)', 'Sampai dengan 22 Februari 2027'],
+        ['8', 'Laporan Hasil ke Dinas Pendidikan', 'Paling Lambat 26 Februari 2027']
+      ];
+      const STEPS = [
+        ['Pendaftaran', 'Calon murid menyerahkan berkas permohonan perpindahan sesuai jadwal (7, 8, & 11 Januari 2027).'],
+        ['Verifikasi Berkas', 'Pemeriksaan keabsahan dan kelengkapan 10 dokumen persyaratan umum serta persyaratan khusus.'],
+        ['Seleksi', 'Pelaksanaan seleksi melalui Test Diagnostik dan Wawancara (13 Januari 2027, 09.00–11.00 WIB).'],
+        ['Pengumuman', 'Pengumuman hasil seleksi (14 Januari 2027) dilanjutkan Daftar Ulang / Lapor Diri (15 & 18 Januari 2027).']
+      ];
+
+      const SCENES = [
+        { label: 'Pembuka', target: '#top', card: null, vo: 'Informasi Perpindahan Murid Semester Genap tahun ajaran 2026/2027 di SMKN 15 Jakarta.' },
+        { label: 'Kuota', target: '#kuota', card: '#quotaCard', vo: 'Tersedia total 5 kursi khusus Kelas X: RPL 1, Manajemen Perkantoran 2, dan Bisnis Retail 2. Kelas XI kosong.' },
+        { label: 'Berkas', target: '#syarat', card: '#reqCard', vo: 'Siapkan 10 dokumen persyaratan umum dan penuhi passing grade persyaratan khusus.' },
+        { label: 'Jadwal', target: '#jadwal', card: '#jadwal', vo: 'Pendaftaran dan verifikasi dibuka tanggal 7, 8, dan 11 Januari 2027 pukul 08.00 sampai 15.00 WIB.' },
+        { label: 'CTA', target: '#cta-akhir', card: '#ctaCard', vo: 'Segera lengkapi berkas Anda, hubungi 021-7243559, dan datang sesuai jadwal.' }
+      ];
+
+      let sfxOn = true, autoTour = true, sceneIdx = 0, tourTimer = null, audioCtx = null;
+
+      const getAudio = () => {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (_) { return null; }
+      };
+
+      const playBoom = () => {
+        if (!sfxOn) return;
+        const c = getAudio(); if (!c) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(175, t);
+        osc.frequency.exponentialRampToValueAtTime(24, t + 0.78);
+        g.gain.setValueAtTime(0.95, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + 0.92);
+      };
+
+      const playWhoosh = () => {
+        if (!sfxOn) return;
+        const c = getAudio(); if (!c) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, t);
+        osc.frequency.exponentialRampToValueAtTime(620, t + 0.14);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + 0.18);
+      };
+
+      const speak = (text, onDone) => {
+        if (!sfxOn || !('speechSynthesis' in window)) {
+          if (onDone) setTimeout(onDone, 2600);
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'id-ID';
+          u.rate = 0.98;
+          const v = window.speechSynthesis.getVoices().find(x => x.lang.toLowerCase().includes('id'));
+          if (v) u.voice = v;
+          $('#avatarMouth').classList.remove('paused');
+          $('#eq').classList.remove('off');
+          u.onend = u.onerror = () => {
+            $('#avatarMouth').classList.add('paused');
+            $('#eq').classList.add('off');
+            if (onDone) onDone();
+          };
+          window.speechSynthesis.speak(u);
+        } catch (_) {
+          if (onDone) setTimeout(onDone, 2600);
+        }
+      };
+
+      const renderSceneDots = () => {
+        $('#sceneDots').innerHTML = SCENES.map((sc, i) => `
+          <button type="button" class="scene-dot ${i === sceneIdx ? 'active' : ''}" data-i="${i}">${i + 1}. ${sc.label}</button>
+        `).join('');
+        $$('.scene-dot').forEach(b => b.addEventListener('click', () => goScene(+b.dataset.i, true)));
+      };
+
+      const goScene = (idx, fromUser = false) => {
+        clearTimeout(tourTimer);
+        sceneIdx = ((idx % SCENES.length) + SCENES.length) % SCENES.length;
+        const sc = SCENES[sceneIdx];
+        playWhoosh();
+        $('#narrationText').textContent = sc.vo;
+        renderSceneDots();
+
+        $$('.spotlight').forEach(el => el.classList.remove('spotlight'));
+        if (sc.card) $(sc.card)?.classList.add('spotlight');
+        $(sc.target)?.scrollIntoView({ behavior: 'smooth', block: sceneIdx === 0 ? 'start' : 'center' });
+
+        const scheduleNext = () => {
+          if (!autoTour || sceneIdx >= SCENES.length - 1) return;
+          tourTimer = setTimeout(() => goScene(sceneIdx + 1, false), 1400);
+        };
+        speak(sc.vo, fromUser ? null : scheduleNext);
+      };
+
+      const runIntro = () => {
+        clearTimeout(tourTimer);
+        const intro = $('#intro'), badge = $('#badge15'), rA = $('#ringA'), rB = $('#ringB'), flash = $('#flash'), bar = $('#introBar');
+        intro.classList.remove('is-done', 'shake');
+        badge.classList.remove('pop');
+        rA.classList.remove('go'); rB.classList.remove('go'); flash.classList.remove('go');
+        bar.style.width = '0%';
+        void badge.offsetWidth;
+
+        playBoom();
+        intro.classList.add('shake');
+        flash.classList.add('go');
+        badge.classList.add('pop');
+        rA.classList.add('go');
+        setTimeout(() => rB.classList.add('go'), 120);
+        setTimeout(() => { bar.style.width = '100%'; }, 80);
+
+        speak('Informasi Perpindahan Murid', () => {
+          setTimeout(enterTour, 450);
+        });
+        tourTimer = setTimeout(enterTour, 3200);
+      };
+
+      const enterTour = () => {
+        clearTimeout(tourTimer);
+        $('#intro').classList.add('is-done');
+        $$('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('in'), i * 65));
+        setTimeout(() => goScene(0, false), 500);
+      };
+
+      $('#replayIntroBtn').addEventListener('click', runIntro);
+      $('#skipIntroBtn').addEventListener('click', enterTour);
+      $('#nextSceneBtn').addEventListener('click', () => goScene(sceneIdx + 1, true));
+      $('#repeatSceneBtn').addEventListener('click', () => speak(SCENES[sceneIdx].vo));
+      $('#autoTourBtn').addEventListener('click', (e) => {
+        autoTour = !autoTour;
+        e.currentTarget.textContent = autoTour ? 'Auto Narasi: ON' : 'Auto Narasi: OFF';
+        if (autoTour) goScene(sceneIdx, false);
+        else clearTimeout(tourTimer);
+      });
+      $('#soundToggleBtn').addEventListener('click', (e) => {
+        sfxOn = !sfxOn;
+        e.currentTarget.textContent = sfxOn ? 'SFX & VO: ON' : 'SFX & VO: OFF';
+        if (!sfxOn) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      });
+
+      const renderQuota = (mode = 'all') => {
+        const list = mode === 'avail' ? QUOTA.filter(r => r.x > 0 || r.xi > 0) : QUOTA;
+        $('#quotaBody').innerHTML = list.map(r => `
+          <tr>
+            <td>${r.no}</td>
+            <td style="font-weight:700;color:#fff;">${r.name}</td>
+            <td class="num" style="color:${r.x ? 'var(--gold)' : '#64748B'};">${r.x}</td>
+            <td class="num" style="color:#64748B;">${r.xi}</td>
+            <td class="num"><span class="badge ${r.x ? 'badge-ok' : 'badge-off'}">${r.x ? 'Tersedia' : 'Penuh'}</span></td>
+          </tr>
+        `).join('');
+      };
+      $$('.seg button').forEach(btn => btn.addEventListener('click', () => {
+        playWhoosh();
+        $$('.seg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderQuota(btn.dataset.filter);
+      }));
+
+      const KEY = 'smkn15_mutasi_tour_v1';
+      let done = [];
+      try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) {}
+      const renderChecks = () => {
+        $('#checkList').innerHTML = REQS.map((t, i) => {
+          const on = done.includes(i);
+          return `<label class="check-item ${on ? 'done' : ''}">
+            <input type="checkbox" data-i="${i}" ${on ? 'checked' : ''}>
+            <span style="font-size:14px;line-height:1.5;"><strong>${i + 1}.</strong> ${t}</span>
+          </label>`;
+        }).join('');
+        $('#progText').textContent = `${done.length} / ${REQS.length} Siap`;
+        $('#progBar').style.width = `${(done.length / REQS.length) * 100}%`;
+        $('#checkList input').forEach(inp => inp.addEventListener('change', (e) => {
+          const i = +e.target.dataset.i;
+          if (e.target.checked) { if (!done.includes(i)) done.push(i); }
+          else { done = done.filter(x => x !== i); }
+          try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (_) {}
+          playWhoosh();
+          renderChecks();
+        }));
+      };
+      $('#resetChecksBtn').addEventListener('click', () => {
+        done = [];
+        try { localStorage.removeItem(KEY); } catch (_) {}
+        renderChecks();
+      });
+
+      $('#schedGrid').innerHTML = SCHED.map(([n, t, d]) => `
+        <div class="card sched-item reveal">
+          <div class="sched-num">${n}</div>
+          <div><div style="font-weight:700;color:#fff;">${t}</div><div style="color:var(--gold);font-size:13px;margin-top:3px;">${d}</div></div>
+        </div>
+      `).join('');
+
+      const renderSteps = (idx = 0) => {
+        $('#stepTabs').innerHTML = STEPS.map(([t], i) => `
+          <button type="button" data-s="${i}" class="step-tab ${i === idx ? 'active' : ''}">
+            <small>Tahap ${i + 1}</small><span>${t}</span>
+          </button>
+        `).join('');
+        const [title, desc] = STEPS[idx];
+        $('#stepCard').innerHTML = `<h3 style="margin:0 0 6px;font-size:18px;">Tahap ${idx + 1}: ${title}</h3><p class="kpi-sub" style="font-size:14px;line-height:1.6;">${desc}</p>`;
+        $$('#stepTabs button').forEach(b => b.addEventListener('click', () => {
+          playWhoosh();
+          renderSteps(+b.dataset.s);
+        }));
+      };
+
+      const target = new Date('2027-01-07T08:00:00+07:00').getTime();
+      const tick = () => {
+        const diff = target - Date.now();
+        if (diff <= 0) { $('#countdown').textContent = 'Pendaftaran Dibuka!'; return; }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        $('#countdown').textContent = `${d} Hari : ${h} Jam : ${m} Menit`;
+      };
+
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('in'); });
+      }, { threshold: 0.12 });
+      $$('.reveal').forEach(el => io.observe(el));
+
+      renderQuota('all');
+      renderChecks();
+      renderSteps(0);
+      renderSceneDots();
+      tick();
+      setInterval(tick, 30000);
+      setTimeout(runIntro, 150);
+    })();
+  </script>
+</body>
+</html>
