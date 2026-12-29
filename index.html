@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Informasi Perpindahan Murid | SMKN 15 Jakarta</title>
+  <style>
+    :root {
+      --bg: #07132B;
+      --navy: #0B1F44;
+      --royal: #1445A3;
+      --gold: #F5B014;
+      --gold-2: #FCD34D;
+      --panel: rgba(15, 34, 72, 0.82);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #F1F5F9;
+      --muted: #CBD5E1;
+      --ok: #34D399;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .intro.is-gone { display: none; }
+    .intro.shake { animation: screenShake 0.42s ease-out; }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-10px, 6px); }
+      40% { transform: translate(10px, -6px); }
+      60% { transform: translate(-7px, -4px); }
+      80% { transform: translate(6px, 4px); }
+    }
+
+    .curtain {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 50%;
+      background: linear-gradient(155deg, #061024 0%, #0E2B63 100%);
+      transition: transform 0.82s cubic-bezier(0.77, 0, 0.175, 1);
+      z-index: 1;
+    }
+    .curtain-l { left: 0; border-right: 1px solid rgba(245, 176, 20, 0.25); }
+    .curtain-r { right: 0; border-left: 1px solid rgba(245, 176, 20, 0.25); }
+    .intro.is-opening .curtain-l { transform: translateX(-100%); }
+    .intro.is-opening .curtain-r { transform: translateX(100%); }
+    .intro.is-opening { pointer-events: none; }
+
+    .intro-box {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .intro.is-opening .intro-box {
+      opacity: 0;
+      transform: scale(1.08);
+    }
+
+    .circle-wrap {
+      position: relative;
+      width: clamp(134px, 34vw, 180px);
+      height: clamp(134px, 34vw, 180px);
+      display: grid;
+      place-items: center;
+    }
+    .circle-15 {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, var(--gold-2), var(--gold) 62%, #B45309 100%);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      font-size: clamp(54px, 14vw, 76px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      box-shadow: 0 0 45px rgba(245, 176, 20, 0.45);
+      transform: scale(0.25);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1.45, 0.36, 1), opacity 0.25s ease;
+    }
+    .circle-15.boom {
+      transform: scale(1.12);
+      opacity: 1;
+      box-shadow: 0 0 95px rgba(245, 176, 20, 0.88);
+    }
+
+    .boom-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 4px solid var(--gold);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .boom-ring.blue { border-color: #60A5FA; }
+    .boom-ring.go { animation: boomWave 0.92s ease-out forwards; }
+    @keyframes boomWave {
+      0% { transform: scale(0.9); opacity: 0.95; border-width: 8px; }
+      100% { transform: scale(4.1); opacity: 0; border-width: 1px; }
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: clamp(18px, 4.6vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+    .intro-status {
+      font-size: 12px;
+      color: var(--gold-2);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .intro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .main-app {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(20, 69, 163, 0.44), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(245, 176, 20, 0.16), transparent 38%),
+        var(--bg);
+      min-height: 100dvh;
+    }
+    .main-app.is-active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .wrap { width: min(100%, 1120px); margin: 0 auto; padding-inline: clamp(14px, 4vw, 24px); }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 19, 43, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-bar { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+    .brand-circle {
+      width: 38px; height: 38px; border-radius: 999px;
+      background: var(--gold); color: var(--bg); font-weight: 900;
+      display: grid; place-items: center;
+    }
+    .nav-links { display: none; gap: 18px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-links a:hover { color: var(--gold); }
+    @media (min-width: 900px) { .nav-links { display: flex; } }
+
+    .btn {
+      appearance: none; border: 0; border-radius: 12px; min-height: 44px;
+      padding: 10px 18px; font-size: 14px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none; transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: var(--gold); color: var(--bg); box-shadow: 0 10px 26px rgba(245, 176, 20, 0.3); }
+    .btn-gold:hover { background: var(--gold-2); }
+    .btn-ghost { background: rgba(15, 23, 42, 0.82); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { min-height: 38px; padding: 7px 13px; font-size: 12px; }
+
+    .hero { padding: clamp(36px, 7vw, 72px) 0 24px; text-align: center; }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(245, 176, 20, 0.14); border: 1px solid rgba(245, 176, 20, 0.42);
+      color: var(--gold-2); font-size: 12px; font-weight: 700;
+    }
+    h1 { margin: 16px auto 12px; max-width: 820px; font-size: clamp(26px, 5.8vw, 52px); line-height: 1.12; font-weight: 900; }
+    h1 span { color: var(--gold); }
+    .hero-p { margin: 0 auto 22px; max-width: 680px; color: var(--muted); font-size: clamp(14px, 2vw, 17px); line-height: 1.6; }
+
+    .grid-3 { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 24px; }
+    @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: clamp(16px, 3vw, 24px); backdrop-filter: blur(12px);
+    }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #94A3B8; font-weight: 700; }
+    .kpi-val { font-size: clamp(18px, 3vw, 24px); font-weight: 800; color: #fff; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-val.gold { color: var(--gold); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .sec { padding: clamp(26px, 5vw, 50px) 0; }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .sec-kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); }
+    .sec-title { margin: 4px 0 0; font-size: clamp(20px, 4vw, 30px); font-weight: 800; }
+
+    .seg { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); }
+    .seg button { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .seg button.active { background: var(--gold); color: var(--bg); }
+
+    .table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--border); background: var(--panel); }
+    table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 13px 16px; text-align: left; }
+    thead th { background: var(--navy); font-size: 12px; text-transform: uppercase; color: var(--muted); }
+    tbody tr { border-top: 1px solid rgba(148, 163, 184, 0.14); }
+    tfoot td { background: rgba(20, 69, 163, 0.25); font-weight: 800; border-top: 1px solid var(--border); }
+    .num { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-ok { background: rgba(52, 211, 153, 0.18); color: var(--ok); }
+    .badge-off { background: rgba(100, 116, 139, 0.22); color: #94A3B8; }
+
+    .req-layout { display: grid; gap: 16px; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .req-layout { grid-template-columns: 2fr 1fr; } }
+    .bar-bg { height: 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); overflow: hidden; margin: 10px 0 16px; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--ok)); transition: width 0.3s ease; }
+    .check-list { display: grid; gap: 9px; }
+    .check-item {
+      display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+      border-radius: 13px; border: 1px solid var(--border); background: rgba(7, 19, 43, 0.55); cursor: pointer;
+    }
+    .check-item.done { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.09); }
+    .check-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--gold); flex-shrink: 0; }
+    .check-item.done span { text-decoration: line-through; color: #94A3B8; }
+
+    .sched-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 720px) { .sched-grid { grid-template-columns: repeat(2, 1fr); } }
+    .sched-item { display: flex; gap: 12px; align-items: flex-start; }
+    .sched-num {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(20, 69, 163, 0.65); color: var(--gold); font-weight: 800; display: grid; place-items: center;
+    }
+
+    .steps-tabs { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); margin-bottom: 14px; }
+    @media (min-width: 860px) { .steps-tabs { grid-template-columns: repeat(4, 1fr); } }
+    .step-tab {
+      text-align: left; border: 1px solid var(--border); background: var(--panel);
+      color: var(--text); border-radius: 14px; padding: 12px 14px; cursor: pointer;
+    }
+    .step-tab.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 800; }
+    .step-tab small { display: block; font-size: 10px; text-transform: uppercase; opacity: 0.78; }
+
+    .cta-box {
+      margin-top: 24px;
+      padding: clamp(24px, 4vw, 40px);
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(20, 69, 163, 0.52), rgba(11, 31, 68, 0.92));
+      border: 1px solid rgba(245, 176, 20, 0.45);
+      text-align: center;
+    }
+    .cta-box h2 { margin: 8px 0 10px; font-size: clamp(22px, 4vw, 34px); font-weight: 900; color: #fff; }
+    .cta-box p { margin: 0 auto 20px; max-width: 640px; color: var(--muted); line-height: 1.6; }
+    .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    footer {
+      margin-top: 32px; border-top: 1px solid var(--border);
+      background: rgba(11, 31, 68, 0.72); padding: 30px 0;
+    }
+    .foot-grid { display: grid; gap: 20px; grid-template-columns: 1fr; }
+    @media (min-width: 768px) { .foot-grid { grid-template-columns: repeat(3, 1fr); } }
+    footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div id="intro" class="intro" role="dialog" aria-modal="true" aria-label="Informasi Perpindahan Murid">
+    <div class="curtain curtain-l"></div>
+    <div class="curtain curtain-r"></div>
+    <div class="intro-box">
+      <div class="circle-wrap">
+        <div id="ring1" class="boom-ring"></div>
+        <div id="ring2" class="boom-ring blue"></div>
+        <div id="circle15" class="circle-15">15</div>
+      </div>
+      <p class="intro-title">INFORMASI PERPINDAHAN MURID</p>
+      <div id="introStatus" class="intro-status">BOOM! Membuka halaman...</div>
+      <div class="intro-actions">
+        <button id="voiceUnlockBtn" type="button" class="btn btn-gold btn-sm">Putar Ulang BOOM &amp; VO</button>
+        <button id="skipIntroBtn" type="button" class="btn btn-ghost btn-sm">Lewati</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mainApp" class="main-app">
+    <header>
+      <div class="wrap nav-bar">
+        <a href="#top" class="brand">
+          <div class="brand-circle">15</div>
+          <span style="font-weight:800;font-size:14px;">SMKN 15 JAKARTA</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#kuota">Daya Tampung</a>
+          <a href="#syarat">Persyaratan</a>
+          <a href="#jadwal">Jadwal</a>
+          <a href="#tahapan">Tahapan</a>
+          <a href="#cta-akhir">Daftar</a>
+        </nav>
+        <div style="display:flex;gap:6px;">
+          <button id="replayIntroBtn" type="button" class="btn btn-ghost btn-sm">Ulang 15</button>
+          <button id="muteBtn" type="button" class="btn btn-gold btn-sm">Suara: ON</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="wrap">
+      <section class="hero">
+        <div class="pill">SE Dinas Pendidikan DKI Jakarta No. 172/SE/2026</div>
+        <h1>Perpindahan Murid <span>Semester Genap</span> 2026/2027</h1>
+        <p class="hero-p">
+          Informasi resmi daya tampung, persyaratan umum &amp; khusus, tahapan seleksi, serta jadwal pelaksanaan mutasi murid di SMK Negeri 15 Jakarta.
+        </p>
+        <div class="grid-3">
+          <div class="card reveal">
+            <div class="kpi-label">Total Daya Tampung</div>
+            <div class="kpi-val gold">5 Kursi (Kelas X)</div>
+            <div class="kpi-sub">Kelas XI kosong di semua jurusan</div>
+          </div>
+          <div class="card reveal">
+            <div class="kpi-label">Pendaftaran &amp; Verifikasi</div>
+            <div class="kpi-val">7, 8, &amp; 11 Jan 2027</div>
+            <div class="kpi-sub">Pukul 08.00 – 15.00 WIB</div>
+          </div>
+          <div class="card reveal">
+            <div class="kpi-label">Hitung Mundur Pendaftaran</div>
+            <div id="countdown" class="kpi-val">-- Hari : -- Jam : -- Menit</div>
+            <div class="kpi-sub">Pelayanan Senin–Jumat, 07.00–15.00 WIB</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="kuota" class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Kuota Formasi</div>
+            <h2 class="sec-title">Daya Tampung Perpindahan Murid</h2>
+          </div>
+          <div class="seg">
+            <button type="button" data-filter="all" class="active">Semua Jurusan</button>
+            <button type="button" data-filter="avail">Ada Kuota</button>
+          </div>
+        </div>
+        <div class="table-wrap card reveal" style="padding:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Jurusan / Kompetensi Keahlian</th>
+                <th class="num">Kelas X</th>
+                <th class="num">Kelas XI</th>
+                <th class="num">Status</th>
+              </tr>
+            </thead>
+            <tbody id="quotaBody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Jumlah Total</td>
+                <td class="num" style="color:var(--gold);">5</td>
+                <td class="num">0</td>
+                <td class="num"><span class="badge badge-ok">Tersedia</span></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section id="syarat" class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Kelengkapan Berkas</div>
+            <h2 class="sec-title">Persyaratan Umum &amp; Khusus</h2>
+          </div>
+        </div>
+        <div class="req-layout">
+          <div class="card reveal">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>A. Persyaratan Umum</strong>
+              <span id="progText" style="color:var(--gold);font-weight:800;">0 / 10 Siap</span>
+            </div>
+            <div class="bar-bg"><div id="progBar" class="bar-fill"></div></div>
+            <div id="checkList" class="check-list"></div>
+          </div>
+          <div style="display:grid;gap:14px;align-content:start;">
+            <div class="card reveal">
+              <strong>B. Persyaratan Khusus</strong>
+              <p class="kpi-sub" style="margin-top:8px;line-height:1.6;">Memenuhi persyaratan <em>passing grade</em> yang ditetapkan sekolah.</p>
+            </div>
+            <button id="resetChecksBtn" type="button" class="btn btn-ghost">Reset Centang Berkas</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="jadwal" class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Linimasa Resmi</div>
+            <h2 class="sec-title">Jadwal Perpindahan Murid</h2>
+          </div>
+        </div>
+        <div id="schedGrid" class="sched-grid"></div>
+      </section>
+
+      <section id="tahapan" class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">Alur Pelaksanaan</div>
+            <h2 class="sec-title">Tahapan Proses Perpindahan Murid</h2>
+          </div>
+        </div>
+        <div id="stepTabs" class="steps-tabs"></div>
+        <div id="stepCard" class="card reveal" style="border-left:4px solid var(--gold);"></div>
+      </section>
+
+      <section id="cta-akhir" class="sec">
+        <div class="cta-box reveal">
+          <div class="pill">Siap Mengajukan Perpindahan?</div>
+          <h2>Lengkapi Berkas &amp; Datang Sesuai Jadwal</h2>
+          <p>
+            Pendaftaran dan verifikasi dibuka pada <strong>7, 8, &amp; 11 Januari 2027 (08.00–15.00 WIB)</strong> di SMKN 15 Jakarta. Pastikan 10 berkas persyaratan umum telah siap sebelum ke sekolah.
+          </p>
+          <div class="cta-actions">
+            <a href="#syarat" class="btn btn-gold">Cek Checklist 10 Berkas</a>
+            <a href="tel:0217243559" class="btn btn-ghost">Hubungi 021-7243559</a>
+            <a href="mailto:smkn15jkt@gmail.com?subject=Informasi%20Perpindahan%20Murid%202026%2F2027" class="btn btn-ghost">Kirim Email Resmi</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot-grid">
+        <div>
+          <strong style="color:#fff;">SMKN 15 Jakarta</strong>
+          <p class="kpi-sub" style="margin-top:8px;line-height:1.6;">Jl. Mataram I, Kel. Selong, Kec. Kebayoran Baru, Jakarta Selatan 12110.</p>
+        </div>
+        <div>
+          <strong style="color:#fff;">Waktu Pelayanan</strong>
+          <p class="kpi-sub" style="margin-top:8px;line-height:1.6;">Senin–Jumat: 07.00–15.00 WIB (Istirahat 12.00–13.00 WIB).</p>
+        </div>
+        <div>
+          <strong style="color:#fff;">Kontak Resmi</strong>
+          <p class="kpi-sub" style="margin-top:8px;line-height:1.6;">
+            Telp/Fax: <a href="tel:0217243559">021-7243559</a><br>
+            Posel: <a href="mailto:smkn15jkt@gmail.com">smkn15jkt@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+      const QUOTA = [
+        { no: 1, name: 'Rekayasa Perangkat Lunak', x: 1, xi: 0 },
+        { no: 2, name: 'Manajemen Perkantoran', x: 2, xi: 0 },
+        { no: 3, name: 'Akuntansi', x: 0, xi: 0 },
+        { no: 4, name: 'Bisnis Retail', x: 2, xi: 0 }
+      ];
+      const REQS = [
+        'Surat permohonan orang tua/wali bermaterai Rp. 10.000 ke sekolah yang dituju.',
+        'Surat keterangan pindah dari sekolah asal diketahui Dinas / Sudin Pendidikan.',
+        'Fotokopi Rapor yang telah dilegalisir Kepala Sekolah & menunjukkan aslinya.',
+        'Fotokopi Ijazah SMP/MTs/Paket B yang dilegalisir Kepala Sekolah & menunjukkan aslinya.',
+        'Fotokopi Daftar 8355 / Form 3A yang dilegalisir.',
+        'Fotokopi Sertifikat Akreditasi Sekolah.',
+        'Fotokopi surat izin operasional / penyelenggara sekolah (swasta/PKBM).',
+        'Surat Keterangan tidak sedang menjalani sanksi pelanggaran tata tertib sekolah.',
+        'Fotokopi Kartu Keluarga dan Akta Kelahiran.',
+        'Surat Keterangan / Validasi NISN dari Dinas / Sudin Pendidikan.'
+      ];
+      const SCHED = [
+        ['1', 'Pengumuman Daya Tampung di Sekolah', '4 dan 6 Januari 2027'],
+        ['2', 'Pendaftaran dan Verifikasi', '7, 8, & 11 Januari 2027 (08.00 - 15.00 WIB)'],
+        ['3', 'Pengarahan kepada Calon Murid', '12 Januari 2027 (09.00 WIB)'],
+        ['4', 'Seleksi', '13 Januari 2027 (09.00 - 11.00 WIB)'],
+        ['5', 'Pengumuman Hasil Seleksi', '14 Januari 2027 (10.00 WIB)'],
+        ['6', 'Daftar Ulang / Lapor Diri', '15 dan 18 Januari 2027 (08.00 - 15.00 WIB)'],
+        ['7', 'Perpanjangan (bila masih ada formasi)', 'Sampai dengan 22 Februari 2027'],
+        ['8', 'Laporan Hasil ke Dinas Pendidikan', 'Paling Lambat 26 Februari 2027']
+      ];
+      const STEPS = [
+        ['Pendaftaran', 'Calon murid menyerahkan berkas permohonan perpindahan sesuai jadwal (7, 8, & 11 Januari 2027).'],
+        ['Verifikasi Berkas', 'Pemeriksaan keabsahan dan kelengkapan 10 dokumen persyaratan umum serta persyaratan khusus.'],
+        ['Seleksi', 'Pelaksanaan seleksi melalui Test Diagnostik dan Wawancara (13 Januari 2027, 09.00–11.00 WIB).'],
+        ['Pengumuman', 'Pengumuman hasil seleksi (14 Januari 2027) dilanjutkan Daftar Ulang / Lapor Diri (15 & 18 Januari 2027).']
+      ];
+
+      let muted = false;
+      let audioCtx = null;
+      let openTimer = null;
+      let hideTimer = null;
+
+      const getCtx = () => {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (_) { return null; }
+      };
+
+      const playBoom = () => {
+        if (muted) return;
+        const c = getCtx(); if (!c) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, t);
+        osc.frequency.exponentialRampToValueAtTime(26, t + 0.72);
+        g.gain.setValueAtTime(0.95, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + 0.88);
+      };
+
+      const playClick = (ok = true) => {
+        if (muted) return;
+        const c = getCtx(); if (!c) return;
+        const t = c.currentTime;
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.frequency.setValueAtTime(ok ? 660 : 420, t);
+        osc.frequency.exponentialRampToValueAtTime(ok ? 900 : 280, t + 0.07);
+        g.gain.setValueAtTime(0.16, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + 0.09);
+      };
+
+      const speakVO = () => {
+        if (muted || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance('Informasi Perpindahan Murid');
+          u.lang = 'id-ID';
+          u.rate = 0.95;
+          const v = window.speechSynthesis.getVoices().find(x => x.lang.toLowerCase().includes('id'));
+          if (v) u.voice = v;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      };
+
+      const revealAll = () => {
+        $$('.reveal').forEach((el, idx) => {
+          setTimeout(() => el.classList.add('in'), idx * 45);
+        });
+      };
+
+      const intro = $('#intro'), circle = $('#circle15'), r1 = $('#ring1'), r2 = $('#ring2'), mainApp = $('#mainApp');
+
+      const finishIntro = () => {
+        clearTimeout(openTimer);
+        clearTimeout(hideTimer);
+        intro.classList.add('is-opening');
+        mainApp.classList.add('is-active');
+        revealAll();
+        hideTimer = setTimeout(() => intro.classList.add('is-gone'), 840);
+      };
+
+      const runAutoIntro = (autoAdvance = true) => {
+        clearTimeout(openTimer);
+        clearTimeout(hideTimer);
+        mainApp.classList.remove('is-active');
+        intro.classList.remove('is-gone', 'is-opening', 'shake');
+        circle.classList.remove('boom');
+        r1.classList.remove('go');
+        r2.classList.remove('go');
+        void circle.offsetWidth;
+
+        playBoom();
+        intro.classList.add('shake');
+        circle.classList.add('boom');
+        r1.classList.add('go');
+        setTimeout(() => r2.classList.add('go'), 120);
+        setTimeout(speakVO, 180);
+
+        if (autoAdvance) {
+          openTimer = setTimeout(finishIntro, 2400);
+        }
+      };
+
+      $('#voiceUnlockBtn').addEventListener('click', () => runAutoIntro(true));
+      $('#skipIntroBtn').addEventListener('click', finishIntro);
+      $('#replayIntroBtn').addEventListener('click', () => runAutoIntro(true));
+
+      $('#muteBtn').addEventListener('click', (e) => {
+        muted = !muted;
+        e.currentTarget.textContent = muted ? 'Suara: OFF' : 'Suara: ON';
+        if (!muted) playClick(true);
+      });
+
+      const renderQuota = (mode = 'all') => {
+        const list = mode === 'avail' ? QUOTA.filter(r => r.x > 0 || r.xi > 0) : QUOTA;
+        $('#quotaBody').innerHTML = list.map(r => `
+          <tr>
+            <td>${r.no}</td>
+            <td style="font-weight:700;color:#fff;">${r.name}</td>
+            <td class="num" style="color:${r.x ? 'var(--gold)' : '#64748B'};">${r.x}</td>
+            <td class="num" style="color:#64748B;">${r.xi}</td>
+            <td class="num"><span class="badge ${r.x ? 'badge-ok' : 'badge-off'}">${r.x ? 'Tersedia' : 'Penuh'}</span></td>
+          </tr>
+        `).join('');
+      };
+      $$('.seg button').forEach(btn => btn.addEventListener('click', () => {
+        playClick(true);
+        $$('.seg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderQuota(btn.dataset.filter);
+      }));
+
+      const KEY = 'smkn15_mutasi_auto_v1';
+      let done = [];
+      try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) {}
+
+      const renderChecks = () => {
+        $('#checkList').innerHTML = REQS.map((t, i) => {
+          const on = done.includes(i);
+          return `<label class="check-item ${on ? 'done' : ''}">
+            <input type="checkbox" data-i="${i}" ${on ? 'checked' : ''}>
+            <span style="font-size:14px;line-height:1.5;"><strong>${i + 1}.</strong> ${t}</span>
+          </label>`;
+        }).join('');
+        $('#progText').textContent = `${done.length} / ${REQS.length} Siap`;
+        $('#progBar').style.width = `${(done.length / REQS.length) * 100}%`;
+
+        $('#checkList input').forEach(inp => inp.addEventListener('change', (e) => {
+          const i = +e.target.dataset.i;
+          if (e.target.checked) { if (!done.includes(i)) done.push(i); playClick(true); }
+          else { done = done.filter(x => x !== i); playClick(false); }
+          try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (_) {}
+          renderChecks();
+        }));
+      };
+      $('#resetChecksBtn').addEventListener('click', () => {
+        done = [];
+        try { localStorage.removeItem(KEY); } catch (_) {}
+        playClick(false);
+        renderChecks();
+      });
+
+      $('#schedGrid').innerHTML = SCHED.map(([n, t, d]) => `
+        <div class="card sched-item reveal">
+          <div class="sched-num">${n}</div>
+          <div><div style="font-weight:700;color:#fff;">${t}</div><div style="color:var(--gold);font-size:13px;margin-top:3px;">${d}</div></div>
+        </div>
+      `).join('');
+
+      const renderSteps = (idx = 0) => {
+        $('#stepTabs').innerHTML = STEPS.map(([t], i) => `
+          <button type="button" data-s="${i}" class="step-tab ${i === idx ? 'active' : ''}">
+            <small>Tahap ${i + 1}</small><span>${t}</span>
+          </button>
+        `).join('');
+        const [title, desc] = STEPS[idx];
+        $('#stepCard').innerHTML = `<h3 style="margin:0 0 6px;font-size:18px;">Tahap ${idx + 1}: ${title}</h3><p class="kpi-sub" style="font-size:14px;line-height:1.6;">${desc}</p>`;
+        $$('#stepTabs button').forEach(b => b.addEventListener('click', () => {
+          playClick(true);
+          renderSteps(+b.dataset.s);
+        }));
+      };
+
+      const target = new Date('2027-01-07T08:00:00+07:00').getTime();
+      const tick = () => {
+        const diff = target - Date.now();
+        if (diff <= 0) { $('#countdown').textContent = 'Pendaftaran Dibuka!'; return; }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        $('#countdown').textContent = `${d} Hari : ${h} Jam : ${m} Menit`;
+      };
+
+      renderQuota('all');
+      renderChecks();
+      renderSteps(0);
+      tick();
+      setInterval(tick, 30000);
+      setTimeout(() => runAutoIntro(true), 120);
+    })();
+  </script>
+</body>
+</html>
